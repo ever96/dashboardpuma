@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDIC DATA — Municipalidad de Asunción 2025/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ============================================================
+   DATOS — actualizar aquí cada carga
+   ============================================================ */
+/* Los datos están en el bloque JS: const DATA = {...} */
+
+:root {
+  --rojo:     #e03333;
+  --rojo-dim: #7f1d1d;
+  --rojo-bg:  #1a0505;
+  --oro:      #f0a500;
+  --verde:    #22c55e;
+  --fondo:    #080810;
+  --card:     #0f0f1a;
+  --card2:    #14141f;
+  --borde:    #1e1e30;
+  --texto:    #e8e8f0;
+  --muted:    #6b6b88;
+  --num:      'DM Mono', monospace;
+  --sans:     'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- noise overlay ---- */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  opacity: .4;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* ---- header ---- */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1.5rem; padding-bottom: 2rem;
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 1rem; }
+.brand img {
+  width: 60px; height: 60px; border-radius: 10px;
+  border: 2px solid var(--rojo); object-fit: cover;
+}
+.brand-text h1 {
+  font-size: 1.9rem; font-weight: 800; letter-spacing: -.04em; line-height: 1;
+}
+.brand-text h1 span { color: var(--rojo); }
+.brand-text p { font-size: .75rem; color: var(--muted); font-family: var(--num); margin-top: .3rem; letter-spacing: .05em; text-transform: uppercase; }
+
+.header-kpi { text-align: right; }
+.header-kpi .label { font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: var(--rojo); font-family: var(--num); }
+.header-kpi .valor { font-size: 2rem; font-weight: 800; font-family: var(--num); letter-spacing: -.02em; }
+.header-kpi .valor small { font-size: .9rem; font-weight: 400; color: var(--muted); }
+
+.badge-fuente {
+  font-family: var(--num); font-size: .65rem; padding: .3rem .7rem;
+  border: 1px solid var(--borde); border-radius: 20px; color: var(--muted);
+  letter-spacing: .06em;
+}
+
+/* ---- section title ---- */
+.sec-title {
+  display: flex; align-items: baseline; gap: 1rem;
+  margin-bottom: 1.5rem; margin-top: 2.5rem;
+}
+.sec-title h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+.sec-title .linea { flex: 1; height: 1px; background: var(--borde); }
+.sec-title .tag {
+  font-family: var(--num); font-size: .65rem; color: var(--rojo);
+  border: 1px solid var(--rojo-dim); padding: .2rem .5rem; border-radius: 4px;
+  letter-spacing: .08em;
+}
+
+/* ---- kpi row ---- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem; margin-bottom: 2rem;
+}
+.kpi-card {
+  background: var(--card); border: 1px solid var(--borde);
+  border-radius: 12px; padding: 1.2rem 1.4rem;
+  position: relative; overflow: hidden;
+  animation: fadeUp .5s ease both;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: var(--rojo);
+}
+.kpi-card.oro::before { background: var(--oro); }
+.kpi-card.verde::before { background: var(--verde); }
+.kpi-card .kpi-label { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: var(--num); margin-bottom: .5rem; }
+.kpi-card .kpi-val { font-size: 1.7rem; font-weight: 800; font-family: var(--num); letter-spacing: -.03em; line-height: 1; }
+.kpi-card .kpi-sub { font-size: .75rem; color: var(--muted); font-family: var(--num); margin-top: .4rem; }
+.kpi-card .kpi-delta {
+  font-size: .72rem; font-family: var(--num); padding: .15rem .4rem;
+  border-radius: 4px; display: inline-block; margin-top: .4rem;
+}
+.delta-neg { background: var(--rojo-bg); color: var(--rojo); }
+.delta-pos { background: #052010; color: var(--verde); }
+.delta-neu { background: #1a1500; color: var(--oro); }
+
+/* ---- charts grid ---- */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 1.5rem;
+}
+@media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+
+.chart-card {
+  background: var(--card); border: 1px solid var(--borde);
+  border-radius: 14px; padding: 1.5rem;
+}
+.chart-card h3 {
+  font-size: .85rem; font-weight: 700; letter-spacing: .02em;
+  margin-bottom: 1.2rem; text-transform: uppercase; color: var(--muted);
+}
+.chart-card h3 span { color: var(--texto); }
+.chart-wrap { position: relative; height: 280px; }
+
+/* ---- tabla desglose ---- */
+.desglose-list { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
+.desglose-item { display: flex; align-items: center; gap: .8rem; }
+.desglose-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.desglose-nombre { font-size: .82rem; flex: 1; }
+.desglose-monto { font-family: var(--num); font-size: .82rem; font-weight: 500; text-align: right; white-space: nowrap; }
+.desglose-pct { font-family: var(--num); font-size: .72rem; color: var(--muted); width: 38px; text-align: right; }
+
+/* ---- comparativa nomina ---- */
+.nomina-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.5rem; margin-top: 0;
+}
+@media (max-width: 860px) { .nomina-grid { grid-template-columns: 1fr; } }
+
+.compare-table { width: 100%; border-collapse: collapse; font-family: var(--num); font-size: .82rem; }
+.compare-table thead tr { border-bottom: 1px solid var(--borde); }
+.compare-table th { padding: .5rem .7rem; text-align: right; font-weight: 500; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.compare-table th:first-child { text-align: left; }
+.compare-table tbody tr { border-bottom: 1px solid #14141f; transition: background .15s; }
+.compare-table tbody tr:hover { background: var(--card2); }
+.compare-table td { padding: .7rem .7rem; }
+.compare-table td:not(:first-child) { text-align: right; }
+.compare-table td.destacado { color: var(--rojo); font-weight: 500; }
+.compare-table td.verde { color: var(--verde); }
+.compare-table .row-total td { border-top: 1px solid var(--borde); font-weight: 700; padding-top: 1rem; }
+
+/* ---- bar comparativa ---- */
+.bar-compare { display: flex; flex-direction: column; gap: 1rem; }
+.bar-row { }
+.bar-row .bar-header { display: flex; justify-content: space-between; font-size: .78rem; margin-bottom: .4rem; }
+.bar-row .bar-label { font-weight: 600; }
+.bar-row .bar-amt { font-family: var(--num); color: var(--muted); }
+.bar-track { background: #161622; border-radius: 4px; height: 10px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+/* ---- alerta cards ---- */
+.alertas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.alerta-card {
+  border-radius: 12px; padding: 1.2rem 1.4rem;
+  border: 1px solid;
+}
+.alerta-card.rojo { background: var(--rojo-bg); border-color: var(--rojo-dim); }
+.alerta-card.oro { background: #120e00; border-color: #5a4000; }
+.alerta-card.verde { background: #02100a; border-color: #145028; }
+.alerta-card .alerta-icono { font-size: 1.4rem; margin-bottom: .5rem; }
+.alerta-card .alerta-titulo { font-size: .85rem; font-weight: 700; margin-bottom: .4rem; }
+.alerta-card.rojo .alerta-titulo { color: #fca5a5; }
+.alerta-card.oro .alerta-titulo { color: #fcd34d; }
+.alerta-card.verde .alerta-titulo { color: #86efac; }
+.alerta-card p { font-size: .8rem; color: var(--muted); line-height: 1.55; }
+.alerta-card strong { color: var(--texto); }
+
+/* ---- footer ---- */
+footer {
+  margin-top: 3rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--borde);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+footer p { font-family: var(--num); font-size: .7rem; color: var(--muted); }
+footer strong { color: var(--rojo); letter-spacing: .05em; }
+
+/* ---- año tabs ---- */
+.tabs { display: flex; gap: .3rem; background: #0c0c18; padding: .3rem; border-radius: 8px; }
+.tab {
+  padding: .4rem .9rem; border: none; border-radius: 6px; cursor: pointer;
+  font-family: var(--sans); font-size: .78rem; font-weight: 700;
+  background: transparent; color: var(--muted); transition: all .2s;
+}
+.tab.active { background: var(--rojo); color: #fff; }
+
+/* ---- animations ---- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.kpi-card:nth-child(1) { animation-delay: .05s; }
+.kpi-card:nth-child(2) { animation-delay: .10s; }
+.kpi-card:nth-child(3) { animation-delay: .15s; }
+.kpi-card:nth-child(4) { animation-delay: .20s; }
+.kpi-card:nth-child(5) { animation-delay: .25s; }
+
+/* ---- year selector section ---- */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+.section-header h2 { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.section-header h2 span { color: var(--texto); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ======================================================
+     HEADER
+     ====================================================== -->
+<header>
+  <div class="brand">
+    <img src="https://pbs.twimg.com/profile_images/1836774127996108800/1eEcGAV0_400x400.jpg" alt="REDIC">
+    <div class="brand-text">
+      <h1>REDIC <span>DATA</span></h1>
+      <p>Municipalidad de Asunción · Presupuesto &amp; Nómina</p>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+    <div class="header-kpi">
+      <div class="label">Presupuesto Total 2026</div>
+      <div class="valor" id="totalHeader">Gs. 2,251.6<small>B</small></div>
+    </div>
+    <span class="badge-fuente">FUENTE: PRESUPUESTO PLURIANUAL 2025–2027 · SFIP</span>
+  </div>
+</header>
+
+<!-- ======================================================
+     KPI CARDS
+     ====================================================== -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Servicios Personales 2026</div>
+    <div class="kpi-val">799.6<small style="font-size:.9rem;font-weight:400;color:var(--muted)">B</small></div>
+    <div class="kpi-sub">35.5% del presupuesto total</div>
+    <span class="kpi-delta delta-neg">mayor gasto</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Inversión Física 2026</div>
+    <div class="kpi-val">733.5<small style="font-size:.9rem;font-weight:400;color:var(--muted)">B</small></div>
+    <div class="kpi-sub">32.6% del presupuesto total</div>
+    <span class="kpi-delta delta-neg">↓ vs 2025: -19.7B</span>
+  </div>
+  <div class="kpi-card oro">
+    <div class="kpi-label">Nómina Real Feb-2025</div>
+    <div class="kpi-val" style="color:var(--oro)">56.6<small style="font-size:.9rem;font-weight:400;color:var(--muted)">B/mes</small></div>
+    <div class="kpi-sub">9,088 empleados totales</div>
+    <span class="kpi-delta delta-neu">anualizado: 678.7B</span>
+  </div>
+  <div class="kpi-card verde">
+    <div class="kpi-label">Diferencia Presupuesto vs Real</div>
+    <div class="kpi-val" style="color:var(--verde)">64.6<small style="font-size:.9rem;font-weight:400;color:var(--muted)">B</small></div>
+    <div class="kpi-sub">Presupuestado (799.9B) vs real+aguinaldo (735.3B)</div>
+    <span class="kpi-delta delta-pos">↑ sin justificar</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Deuda Pública 2026</div>
+    <div class="kpi-val">130.4<small style="font-size:.9rem;font-weight:400;color:var(--muted)">B</small></div>
+    <div class="kpi-sub">5.8% del presupuesto</div>
+    <span class="kpi-delta delta-pos">↓ vs 2025: -13.7B</span>
+  </div>
+</div>
+
+<!-- ======================================================
+     SECCIÓN 1: EGRESOS Y TENDENCIA
+     ====================================================== -->
+<div class="section-header">
+  <h2>Egresos 2026 — <span>Consolidado por Objeto del Gasto</span></h2>
+  <div class="tabs">
+    <button class="tab active" onclick="setAnio(2025,this)">2025</button>
+    <button class="tab" onclick="setAnio(2026,this)">2026</button>
+    <button class="tab" onclick="setAnio(2027,this)">2027</button>
+  </div>
+</div>
+
+<div class="charts-grid">
+  <!-- Donut egresos -->
+  <div class="chart-card">
+    <h3><span>Distribución</span> del Gasto</h3>
+    <div class="chart-wrap">
+      <canvas id="donutEgresos"></canvas>
+    </div>
+  </div>
+
+  <!-- Desglose lista + barras -->
+  <div class="chart-card">
+    <h3><span>Detalle por Grupo</span> · Miles de Millones PYG</h3>
+    <div class="bar-compare" id="barDesglose"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SECCIÓN 2: INGRESOS
+     ====================================================== -->
+<div class="sec-title" style="margin-top:2.5rem;">
+  <h2>Ingresos Municipales</h2>
+  <div class="linea"></div>
+  <span class="tag">COMPARATIVA 2025–2027</span>
+</div>
+
+<div class="chart-card" style="margin-bottom:1.5rem;">
+  <h3><span>Evolución de Ingresos</span> · Miles de Millones PYG</h3>
+  <div class="chart-wrap" style="height:240px;">
+    <canvas id="barIngresos"></canvas>
+  </div>
+</div>
+
+<!-- ======================================================
+     SECCIÓN 3: NÓMINA PROFUNDA
+     ====================================================== -->
+<div class="sec-title">
+  <h2>Nómina — Análisis de Sueldos</h2>
+  <div class="linea"></div>
+  <span class="tag">PLANILLA FEB 2025</span>
+</div>
+
+<div class="nomina-grid">
+  <!-- Tabla comparativa -->
+  <div class="chart-card">
+    <h3><span>Presupuestado</span> vs Real</h3>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Concepto</th>
+          <th>Presupuesto 2025</th>
+          <th>Real / Estimado</th>
+          <th>Dif.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Rem. Básicas</td>
+          <td>229.4B</td>
+          <td class="verde">—</td>
+          <td class="verde">—</td>
+        </tr>
+        <tr>
+          <td>Jornales (contr.)</td>
+          <td>363.3B</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Bonificaciones</td>
+          <td>93.9B</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Subsidio Salud</td>
+          <td>11.7B</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Otros Personal</td>
+          <td>101.6B</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr class="row-total">
+          <td>TOTAL Nómina</td>
+          <td>799.9B</td>
+          <td class="verde">735.3B</td>
+          <td class="destacado">+64.6B</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:.75rem;">Real mensual</td>
+          <td style="color:var(--muted);">—</td>
+          <td style="color:var(--oro);">56.6B/mes</td>
+          <td style="color:var(--muted);">×13</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:.75rem;">Empleados</td>
+          <td style="color:var(--muted);">—</td>
+          <td style="color:var(--oro);">9,088</td>
+          <td style="color:var(--muted);">total</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Desglose nómina real -->
+  <div class="chart-card">
+    <h3><span>Nómina Real</span> · Estructura Feb-2025</h3>
+    <div class="chart-wrap" style="height:260px;">
+      <canvas id="donutNomina"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SECCIÓN 4: EJECUCIÓN 2025 EN USD — LA BURLA
+     ====================================================== -->
+<div class="sec-title">
+  <h2>Ejecución 2025</h2>
+  <div class="linea"></div>
+  <span class="tag">EN DÓLARES · REALIDAD VS PRESUPUESTO</span>
+</div>
+
+<!-- Headline brutal -->
+<div style="background:var(--rojo-bg);border:1px solid var(--rojo-dim);border-radius:16px;padding:2rem 2rem 1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;">
+  <div style="position:absolute;top:0;right:0;font-size:8rem;line-height:1;opacity:.06;font-weight:900;font-family:var(--num);padding-right:1rem;">7:1</div>
+  <div style="font-family:var(--num);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--rojo);margin-bottom:.8rem;">Ejecución real 2025 · tipo de cambio 7,900 Gs/USD</div>
+  <div style="font-size:1rem;font-weight:700;color:#fca5a5;margin-bottom:1.5rem;line-height:1.4;">
+    Por cada <strong style="color:#fff">$1 dólar</strong> gastado en obras, la Municipalidad gastó <strong style="color:#fff">$7 en sueldos.</strong>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+    <!-- Sueldos -->
+    <div>
+      <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--num);margin-bottom:.5rem;">Gasto en Sueldos (anual)</div>
+      <div style="font-size:2.4rem;font-weight:900;font-family:var(--num);color:#fca5a5;letter-spacing:-.03em;line-height:1;">$93,071,062</div>
+      <div style="font-size:.78rem;color:var(--muted);font-family:var(--num);margin-top:.3rem;">USD · Municipalidad + Junta</div>
+      <div style="margin-top:1rem;background:#3d0a0a;border-radius:6px;height:14px;overflow:hidden;">
+        <div style="width:100%;height:100%;background:var(--rojo);border-radius:6px;"></div>
+      </div>
+      <div style="font-size:.7rem;color:var(--rojo);font-family:var(--num);margin-top:.3rem;">100% — toda la barra</div>
+    </div>
+    <!-- Obras -->
+    <div>
+      <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--num);margin-bottom:.5rem;">Ejecución en Obras (anual)</div>
+      <div style="font-size:2.4rem;font-weight:900;font-family:var(--num);color:#fcd34d;letter-spacing:-.03em;line-height:1;">$13,286,595</div>
+      <div style="font-size:.78rem;color:var(--muted);font-family:var(--num);margin-top:.3rem;">USD · Junta Municipal</div>
+      <div style="margin-top:1rem;background:#3d0a0a;border-radius:6px;height:14px;overflow:hidden;">
+        <div id="barObras" style="width:0%;height:100%;background:#f0a500;border-radius:6px;transition:width 1.4s cubic-bezier(.4,0,.2,1);"></div>
+      </div>
+      <div style="font-size:.7rem;color:#f0a500;font-family:var(--num);margin-top:.3rem;">14.3% del gasto en sueldos</div>
+    </div>
+  </div>
+
+  <!-- frase cierre -->
+  <div style="margin-top:1.8rem;padding-top:1.2rem;border-top:1px solid var(--rojo-dim);display:flex;gap:1rem;align-items:flex-start;">
+    <div style="font-size:1.4rem;flex-shrink:0;">🏗️</div>
+    <p style="font-size:.82rem;color:var(--muted);line-height:1.6;">
+      El presupuesto 2025 asignó <strong style="color:var(--texto)">Gs. 753.2B (~USD 95.3M)</strong> a Inversión Física. 
+      La ejecución real en obras fue de apenas <strong style="color:#fcd34d">USD 13.3M</strong> — 
+      el <strong style="color:var(--rojo)">13.9% de lo presupuestado.</strong> 
+      El resto: sin ejecutar, sin rendir, sin explicación pública.
+    </p>
+  </div>
+</div>
+
+<!-- ======================================================
+     SECCIÓN 5: ALERTAS Y HALLAZGOS
+     ====================================================== -->
+<div class="sec-title">
+  <h2>Hallazgos Clave</h2>
+  <div class="linea"></div>
+  <span class="tag">REDIC · 2026</span>
+</div>
+
+<div class="alertas-grid">
+  <div class="alerta-card rojo">
+    <div class="alerta-icono">⚠️</div>
+    <div class="alerta-titulo">Presupuesto Nómina Sobreestimado</div>
+    <p>El presupuesto de Servicios Personales (<strong>Gs. 799.9B</strong>) supera en <strong>Gs. 64.6B</strong> la nómina real proyectada con aguinaldo (<strong>Gs. 735.3B</strong>). Ese margen no tiene justificación pública documentada.</p>
+  </div>
+  <div class="alerta-card rojo">
+    <div class="alerta-icono">🔴</div>
+    <div class="alerta-titulo">Inversión Física Cae en 2026</div>
+    <p>La inversión en infraestructura baja de <strong>Gs. 753.2B (2025)</strong> a <strong>Gs. 733.5B (2026)</strong>, una caída de <strong>Gs. 19.7B</strong>, mientras el gasto en nómina permanece casi congelado.</p>
+  </div>
+  <div class="alerta-card oro">
+    <div class="alerta-icono">⚡</div>
+    <div class="alerta-titulo">Jornales = 45% del Gasto de Personal</div>
+    <p>De los <strong>Gs. 799.6B</strong> en Servicios Personales, <strong>Gs. 363.3B</strong> corresponden solo a jornales contratados. Es el rubro de mayor riesgo de clientelismo y duplicación.</p>
+  </div>
+  <div class="alerta-card oro">
+    <div class="alerta-icono">💰</div>
+    <div class="alerta-titulo">Costo en Dólares</div>
+    <p>A tasa de <strong>7,900 Gs./USD</strong>, la nómina mensual de febrero 2025 equivale a <strong>~USD 7.2 millones/mes</strong> o <strong>~USD 85.9 millones/año</strong>.</p>
+  </div>
+  <div class="alerta-card rojo">
+    <div class="alerta-icono">🏦</div>
+    <div class="alerta-titulo">Deuda Pública: el número que no se paga</div>
+    <p>El presupuesto asigna <strong>Gs. 130.4B</strong> a deuda en 2026. Si la ejecución repite el patrón de obras (menos del 15%), esa cifra es <strong>papel mojado</strong>. La deuda acumulada sigue creciendo sin cancelación real.</p>
+  </div>
+  <div class="alerta-card rojo">
+    <div class="alerta-icono">📊</div>
+    <div class="alerta-titulo">Datos Faltantes Críticos</div>
+    <p>Las <strong>49 dependencias</strong> de la planilla de nómina no tienen etiquetas identificables. Sin ese detalle, es imposible auditar qué secretaría concentra el sobreempleo.</p>
+  </div>
+</div>
+
+<!-- Bloque deuda — ancho completo -->
+<div style="margin-top:1rem;border-radius:14px;overflow:hidden;border:1px solid var(--rojo-dim);">
+  <!-- header rojo -->
+  <div style="background:var(--rojo);padding:1rem 1.5rem;display:flex;align-items:center;gap:.8rem;">
+    <span style="font-size:1.3rem;">🚨</span>
+    <div>
+      <div style="font-weight:800;font-size:.95rem;letter-spacing:.02em;">ALERTA FISCAL — DEUDA PÚBLICA NO EJECUTADA</div>
+      <div style="font-size:.7rem;opacity:.85;font-family:var(--num);letter-spacing:.06em;">LO QUE DICE EL PRESUPUESTO VS LO QUE REALMENTE OCURRE</div>
+    </div>
+  </div>
+
+  <!-- cuerpo -->
+  <div style="background:var(--rojo-bg);padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;">
+
+    <!-- col 1 -->
+    <div>
+      <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--num);margin-bottom:.6rem;">Presupuestado 2025</div>
+      <div style="font-size:2rem;font-weight:900;font-family:var(--num);color:#fca5a5;letter-spacing:-.03em;">Gs. 144.0B</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem;">Servicio de deuda pública interna</div>
+      <div style="margin-top:.8rem;background:#3d0a0a;border-radius:4px;height:8px;">
+        <div style="width:100%;height:100%;background:var(--rojo);border-radius:4px;"></div>
+      </div>
+      <div style="font-size:.68rem;color:var(--rojo);font-family:var(--num);margin-top:.25rem;">lo que figura en el papel</div>
+    </div>
+
+    <!-- col 2 -->
+    <div>
+      <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--num);margin-bottom:.6rem;">Presupuestado 2026</div>
+      <div style="font-size:2rem;font-weight:900;font-family:var(--num);color:#fca5a5;letter-spacing:-.03em;">Gs. 130.4B</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem;">Reducción nominal de Gs. 13.7B vs 2025</div>
+      <div style="margin-top:.8rem;background:#3d0a0a;border-radius:4px;height:8px;">
+        <div style="width:90.5%;height:100%;background:#c53030;border-radius:4px;"></div>
+      </div>
+      <div style="font-size:.68rem;color:#c53030;font-family:var(--num);margin-top:.25rem;">sigue sin ejecutarse realmente</div>
+    </div>
+
+    <!-- col 3 — el problema -->
+    <div style="border-left:1px solid var(--rojo-dim);padding-left:1.5rem;">
+      <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--num);margin-bottom:.6rem;">El problema real</div>
+      <ul style="font-size:.82rem;color:var(--muted);line-height:1.8;list-style:none;padding:0;display:flex;flex-direction:column;gap:.4rem;">
+        <li><span style="color:var(--rojo);margin-right:.5rem;">▸</span>La deuda aparece en el presupuesto <strong style="color:var(--texto)">todos los años</strong></li>
+        <li><span style="color:var(--rojo);margin-right:.5rem;">▸</span>Si la ejecución sigue el patrón de obras, se paga <strong style="color:var(--texto)">menos del 15%</strong></li>
+        <li><span style="color:var(--rojo);margin-right:.5rem;">▸</span>El capital adeudado <strong style="color:var(--texto)">acumula intereses</strong> no reflejados en el presupuesto siguiente</li>
+        <li><span style="color:var(--rojo);margin-right:.5rem;">▸</span>El presupuesto 2027 vuelve a subir a <strong style="color:var(--texto)">Gs. 142.1B</strong>, confirmando que no se redujo la deuda</li>
+      </ul>
+    </div>
+
+    <!-- col 4 — conclusión -->
+    <div style="background:#200505;border-radius:10px;padding:1.1rem;border:1px solid var(--rojo-dim);display:flex;flex-direction:column;justify-content:center;">
+      <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rojo);font-family:var(--num);margin-bottom:.6rem;">Conclusión</div>
+      <p style="font-size:.88rem;color:#fca5a5;line-height:1.6;font-weight:600;">
+        Presupuestar la deuda sin ejecutarla es <em>contabilidad creativa.</em> La Municipalidad lleva años con esta deuda en el papel mientras los intereses crecen en silencio.
+      </p>
+      <div style="margin-top:.8rem;font-family:var(--num);font-size:.7rem;color:var(--muted);">
+        2025 → 2026 → 2027: <span style="color:var(--rojo)">144B → 130B → 142B</span><br>
+        No baja. Oscila. Nunca se cierra.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================================================
+     FOOTER
+     ====================================================== -->
+<footer>
+  <p>
+    <strong>REDIC</strong> · Red de Indignación Ciudadana · Datos: Presupuesto Plurianual 2025–2027 (Hacienda, dic. 2024) · Planilla Nómina Feb. 2025 (análisis propio)
+  </p>
+  <p id="lastUpdate" style="color:var(--muted);"></p>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* ============================================================
+   DATOS — ACTUALIZAR ESTE BLOQUE EN CADA CARGA
+   ============================================================ */
+const DATA = {
+  // Egresos por objeto del gasto (miles de millones PYG)
+  egresos: {
+    2025: {
+      serviciosPersonales:    799.9,
+      serviciosNoPersonales:  240.5,
+      bienesConsumo:          188.5,
+      inversionFisica:        753.2,
+      deudaPublica:           144.0,
+      transferencias:         128.6,
+      otrosGastos:             22.9,
+    },
+    2026: {
+      serviciosPersonales:    799.6,
+      serviciosNoPersonales:  243.1,
+      bienesConsumo:          190.5,
+      inversionFisica:        733.5,
+      deudaPublica:           130.4,
+      transferencias:         131.5,
+      otrosGastos:             22.9,
+    },
+    2027: {
+      serviciosPersonales:    799.7,
+      serviciosNoPersonales:  245.9,
+      bienesConsumo:          193.5,
+      inversionFisica:        738.1,
+      deudaPublica:           142.1,
+      transferencias:         134.6,
+      otrosGastos:             22.9,
+    }
+  },
+
+  // Ingresos principales (miles de millones PYG)
+  ingresos: {
+    labels: ['Imp. Tributarios', 'No Tributarios', 'Ventas B&S', 'Transferencias', 'Otros Corrientes'],
+    2025: [1043.7, 44.7, 48.2, 10.3, 657.9],
+    2026: [1085.4, 46.5, 50.1, 10.3, 612.5],
+    2027: [1128.8, 48.4, 52.1, 10.7, 636.8],
+    total: { 2025: 2277.6, 2026: 2251.6, 2027: 2276.9 }
+  },
+
+  // Nómina real Feb 2025
+  nominaReal: {
+    municipalidad: { empleados: 7888, mensual: 48865452514 },
+    junta:         { empleados: 1200, mensual: 7693115689  },
+    total:         { empleados: 9088, mensual: 56558568203 },
+    anual:         678702818436,
+    anualAguinaldo: 735261386639,
+    obras:          104964101709,
+    tipoCambio:     7900,
+  }
+};
+
+/* ============================================================
+   COLORES Y ETIQUETAS
+   ============================================================ */
+const GRUPOS = [
+  { key: 'serviciosPersonales',   label: 'Servicios Personales',   color: '#e03333' },
+  { key: 'inversionFisica',       label: 'Inversión Física',       color: '#3b82f6' },
+  { key: 'serviciosNoPersonales', label: 'Servicios No Personales',color: '#8b5cf6' },
+  { key: 'bienesConsumo',         label: 'Bienes de Consumo',      color: '#f0a500' },
+  { key: 'transferencias',        label: 'Transferencias',         color: '#22c55e' },
+  { key: 'deudaPublica',          label: 'Deuda Pública',          color: '#64748b' },
+  { key: 'otrosGastos',           label: 'Otros Gastos',           color: '#374151' },
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let anioActual = 2026;
+let donutChart = null;
+
+/* ============================================================
+   DONUT EGRESOS
+   ============================================================ */
+function buildDonut(anio) {
+  const d = DATA.egresos[anio];
+  const vals = GRUPOS.map(g => d[g.key]);
+  const colors = GRUPOS.map(g => g.color);
+
+  if (donutChart) { donutChart.destroy(); }
+
+  const ctx = document.getElementById('donutEgresos').getContext('2d');
+  donutChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: GRUPOS.map(g => g.label),
+      datasets: [{ data: vals, backgroundColor: colors, borderWidth: 2, borderColor: '#0f0f1a', hoverBorderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#14141f',
+          titleColor: '#e8e8f0',
+          bodyColor: '#6b6b88',
+          borderColor: '#1e1e30',
+          borderWidth: 1,
+          callbacks: {
+            label: ctx => ` ${ctx.label}: Gs. ${ctx.raw.toFixed(1)}B (${(ctx.raw / vals.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)`
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   BAR DESGLOSE
+   ============================================================ */
+function buildBarDesglose(anio) {
+  const d = DATA.egresos[anio];
+  const maxVal = Math.max(...GRUPOS.map(g => d[g.key]));
+  const container = document.getElementById('barDesglose');
+  container.innerHTML = '';
+
+  GRUPOS.forEach(g => {
+    const val = d[g.key];
+    const pct = (val / maxVal * 100).toFixed(0);
+    const totalPct = (val / Object.values(d).reduce((a,b)=>a+b,0) * 100).toFixed(1);
+    container.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label" style="color:${g.color}">${g.label}</span>
+          <span class="bar-amt">Gs. ${val.toFixed(1)}B &nbsp;<span style="color:var(--muted)">${totalPct}%</span></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;background:${g.color}" data-target="${pct}"></div>
+        </div>
+      </div>`;
+  });
+
+  // animate bars
+  setTimeout(() => {
+    container.querySelectorAll('.bar-fill').forEach(el => {
+      el.style.width = el.dataset.target + '%';
+    });
+  }, 80);
+}
+
+/* ============================================================
+   BAR INGRESOS (multi-year)
+   ============================================================ */
+function buildBarIngresos() {
+  const ctx = document.getElementById('barIngresos').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: DATA.ingresos.labels,
+      datasets: [
+        {
+          label: '2025', data: DATA.ingresos[2025],
+          backgroundColor: 'rgba(224,51,51,.45)', borderColor: '#e03333',
+          borderWidth: 1, borderRadius: 4,
+        },
+        {
+          label: '2026', data: DATA.ingresos[2026],
+          backgroundColor: 'rgba(240,165,0,.45)', borderColor: '#f0a500',
+          borderWidth: 1, borderRadius: 4,
+        },
+        {
+          label: '2027', data: DATA.ingresos[2027],
+          backgroundColor: 'rgba(59,130,246,.45)', borderColor: '#3b82f6',
+          borderWidth: 1, borderRadius: 4,
+        },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#6b6b88', font: { family: 'DM Mono', size: 11 } }
+        },
+        tooltip: {
+          backgroundColor: '#14141f', titleColor: '#e8e8f0', bodyColor: '#a1a1b5',
+          borderColor: '#1e1e30', borderWidth: 1,
+          callbacks: { label: c => ` ${c.dataset.label}: Gs. ${c.raw.toFixed(1)}B` }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#1e1e30' }, ticks: { color: '#6b6b88', font: { family: 'DM Mono', size: 10 } } },
+        y: { grid: { color: '#1e1e30' }, ticks: { color: '#6b6b88', font: { family: 'DM Mono', size: 10 }, callback: v => v + 'B' } }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   DONUT NÓMINA REAL
+   ============================================================ */
+function buildDonutNomina() {
+  const ctx = document.getElementById('donutNomina').getContext('2d');
+  const muni = DATA.nominaReal.municipalidad.mensual / 1e9;
+  const junta = DATA.nominaReal.junta.mensual / 1e9;
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Municipalidad (7,888 emp.)', 'Junta Municipal (1,200 emp.)'],
+      datasets: [{
+        data: [muni.toFixed(1), junta.toFixed(1)],
+        backgroundColor: ['#e03333', '#3b82f6'],
+        borderWidth: 2, borderColor: '#0f0f1a',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#6b6b88', font: { family: 'DM Mono', size: 11 }, padding: 16 }
+        },
+        tooltip: {
+          backgroundColor: '#14141f', titleColor: '#e8e8f0', bodyColor: '#a1a1b5',
+          borderColor: '#1e1e30', borderWidth: 1,
+          callbacks: { label: c => ` ${c.label}: Gs. ${c.raw}B/mes` }
+        }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   CAMBIO DE AÑO
+   ============================================================ */
+function setAnio(anio, btn) {
+  anioActual = anio;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  buildDonut(anio);
+  buildBarDesglose(anio);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  buildDonut(2026);
+  buildBarDesglose(2026);
+  buildBarIngresos();
+  buildDonutNomina();
+
+  // animar barra obras
+  setTimeout(() => {
+    const b = document.getElementById('barObras');
+    if (b) b.style.width = '14.3%';
+  }, 600);
+
+  const now = new Date();
+  document.getElementById('lastUpdate').textContent =
+    `Última actualización: ${now.toLocaleDateString('es-PY', { day: '2-digit', month: 'long', year: 'numeric' })}`;
+});
+</script>
+</body>
+</html>
